@@ -1,0 +1,25 @@
+{
+  "name": "HCM-1 - HCM por Hèctor",
+  "short_name": "HCM-1",
+  "description": "IA propia de HCM por Hèctor Castillón",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080a10",
+  "theme_color": "#090b10",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/hcm-ia-logo.png",
+      "sizes": "594x616",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/hcm-ia-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

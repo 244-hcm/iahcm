@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: hcm1
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: HCM1_HOST
+        value: 0.0.0.0
+      - key: HCM1_PORT
+        value: 8000
+      - key: HCM1_BACKEND
+        value: llama.cpp
+      - key: HCM1_API_URL
+        sync: false
+      - key: HCM1_API_KEY
+        sync: false
+      - key: HCM1_DATABASE
+        value: /data/hcm1.db
+    disk:
+      name: hcm1-data
+      mountPath: /data
+      sizeGB: 1

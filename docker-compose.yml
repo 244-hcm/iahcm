@@ -1,0 +1,18 @@
+services:
+  hcm1:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      HCM1_HOST: 0.0.0.0
+      HCM1_PORT: 8000
+      HCM1_BACKEND: llama.cpp
+      HCM1_API_URL: ${HCM1_API_URL:-http://host.docker.internal:8080}
+      HCM1_API_KEY: ${HCM1_API_KEY:-}
+      HCM1_DATABASE: /data/hcm1.db
+    volumes:
+      - hcm1_data:/data
+    restart: unless-stopped
+
+volumes:
+  hcm1_data:
