@@ -15,9 +15,13 @@ usando memoria o descargar respuestas necesita conexión al servidor de HCM-1.
 
 ## GitHub Pages
 
-El frontend estático se publica en
-`https://244-hcm.github.io/iahcm/` desde GitHub Actions cada vez que se actualiza
-`main`. Pages solo aloja la interfaz: no ejecuta el backend Python ni Qwen.
+El frontend estático está preparado para publicarse en
+`https://244-hcm.github.io/iahcm/` desde GitHub Actions cada vez que se actualice
+`main`. Para activarlo, abre **Settings → Pages** en el repositorio y selecciona
+**GitHub Actions** como origen de publicación. El repositorio actual es privado:
+GitHub Pages puede requerir un plan de pago para publicar desde repos privados.
+No hagas público el repositorio sin revisar primero que quieras exponer su código.
+Pages solo aloja la interfaz: no ejecuta el backend Python ni Qwen.
 Para conversar desde Pages, introduce una URL HTTPS de un backend HCM-1 y una
 API key personal. La clave se conserva solo en la sesión del navegador. El
 backend debe permitir el origen `https://244-hcm.github.io`; la variable
