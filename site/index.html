@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a10">
+  <meta name="description" content="HCM-1, la IA de HCM por Hèctor Castillón.">
+  <title>HCM-1 · HCM IA</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#080a10;color:#edf2f7;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at var(--x,50%) var(--y,10%),#252a5745,transparent 44%),radial-gradient(ellipse at 82% 74%,#147d6840,transparent 35%),#080a10}
+    button,input,textarea,select{font:inherit}
+    .shell{width:min(980px,calc(100% - 32px));margin:auto;min-height:100vh;display:flex;flex-direction:column}
+    header{display:flex;align-items:center;gap:14px;padding:22px 0;border-bottom:1px solid #252a35}
+    .logo{width:46px;height:48px;object-fit:contain;filter:drop-shadow(0 0 16px #a3e63535)}
+    h1{font-size:21px;margin:0;letter-spacing:-.03em}
+    .subtitle{margin:3px 0 0;color:#9aa4b2;font-size:13px}
+    .badge{margin-left:auto;border:1px solid #343a46;border-radius:999px;padding:7px 11px;color:#bdc6d6;font-size:12px}
+    .intro{padding:42px 0 24px}
+    .eyebrow{color:#a3e635;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800}
+    .intro h2{margin:12px 0 10px;font-size:clamp(34px,7vw,60px);letter-spacing:-.065em;line-height:1.04}
+    .intro p{max-width:680px;margin:0;color:#aab4c4;line-height:1.65}
+    .panel{border:1px solid #292e3a;border-radius:18px;background:linear-gradient(145deg,#141925ed,#0d1119f5);box-shadow:0 24px 80px #0005}
+    .setup{padding:18px;margin:4px 0 18px}
+    .setup h3{margin:0 0 5px;font-size:15px}
+    .hint{font-size:12px;color:#939eaf;line-height:1.5;margin:0 0 14px}
+    .fields{display:grid;grid-template-columns:1fr 1fr auto;gap:9px}
+    .fields input,.composer textarea,.reason{min-width:0;border:1px solid #343a46;border-radius:10px;background:#090c13;color:#edf2f7}
+    .fields input{height:42px;padding:0 11px}
+    input::placeholder,textarea::placeholder{color:#798495}
+    button{border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer}
+    button:hover{background:#8b5cf6}
+    button:disabled{opacity:.55;cursor:wait}
+    #save-settings{padding:0 15px}
+    .chat{display:flex;flex:1;min-height:280px;flex-direction:column;overflow:hidden}
+    #messages{display:flex;flex:1;flex-direction:column;gap:12px;min-height:245px;max-height:52vh;overflow:auto;padding:17px}
+    .message{max-width:min(82%,720px);padding:11px 14px;border:1px solid #252a35;border-radius:14px;background:#171b24;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+    .message.user{align-self:flex-end;background:#332874;border-color:#51449d}
+    .message.error{border-color:#783c47;color:#fecaca}
+    .welcome{color:#b8c0cf}
+    .composer-wrap{border-top:1px solid #252a35;padding:12px}
+    .toolbar{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+    .reason{height:34px;padding:0 9px}
+    .file-label{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid #343a46;border-radius:9px;color:#c5ceda;font-size:12px;cursor:pointer}
+    #file{position:absolute;width:1px;height:1px;opacity:0}
+    #file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9aa4b2;font-size:12px}
+    .composer{display:grid;grid-template-columns:1fr auto;gap:9px}
+    .composer textarea{height:48px;max-height:160px;resize:vertical;padding:12px}
+    #send{padding:0 20px}
+    #status{min-height:18px;margin:8px 2px 0;color:#9aa4b2;font-size:12px}
+    footer{padding:17px 0 25px;color:#7f8998;font-size:12px;line-height:1.5}
+    a{color:#c4b5fd}
+    .logo-control{position:relative;padding:0;border:0;background:transparent;cursor:pointer;line-height:0}
+    #particle-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    @media(max-width:680px){.shell{width:min(100% - 22px,980px)}header{padding:16px 0}.fields{grid-template-columns:1fr}.fields input{width:100%}#save-settings{height:40px}.intro{padding:30px 0 21px}.badge{font-size:10px;padding:6px 8px}#messages{max-height:48vh;padding:12px}.message{max-width:92%}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <button class="logo-control" id="logo-control" type="button" aria-label="Dispersar el logo en partículas">
+        <img class="logo" id="logo" src="assets/hcm-ia-logo.png" alt="Logo HCM IA">
+        <canvas id="particle-canvas" aria-hidden="true"></canvas>
+      </button>
+      <div><h1>HCM-1</h1><p class="subtitle">HCM por Hèctor Castillón</p></div>
+      <span class="badge">Web de GitHub Pages</span>
+    </header>
+    <section class="intro">
+      <div class="eyebrow">Proyecto HCM IA</div>
+      <h2>Tu espacio para<br>pensar en grande.</h2>
+      <p>Esta web se publica desde GitHub y se actualiza al subir cambios a <strong>main</strong>. Para responder, necesita conectarse a un servidor HCM-1 compatible; GitHub Pages solo aloja la interfaz estática.</p>
+    </section>
+    <section class="panel setup" aria-labelledby="setup-title">
+      <h3 id="setup-title">Conecta tu servidor HCM-1</h3>
+      <p class="hint">Introduce la URL pública de la API y una API key personal. La clave se guarda solo en la sesión de este navegador y se envía al servidor configurado. No uses aquí claves del proveedor del modelo.</p>
+      <div class="fields">
+        <input id="api-url" type="url" autocomplete="url" placeholder="https://tu-servidor.example">
+        <input id="api-key" type="password" autocomplete="off" placeholder="hcm1_… (API key personal)">
+        <button id="save-settings" type="button">Conectar</button>
+      </div>
+    </section>
+    <section class="panel chat" aria-label="Chat HCM-1">
+      <div id="messages" aria-live="polite">
+        <div class="message assistant welcome">¡Hola! Soy HCM-1, la IA de HCM. Conecta un servidor HCM-1 y tu API key para empezar.</div>
+      </div>
+      <div class="composer-wrap">
+        <div class="toolbar">
+          <label class="file-label" for="file">＋ Archivo</label>
+          <input id="file" type="file">
+          <span id="file-name">Sin archivo adjunto</span>
+          <select class="reason" id="reason" aria-label="Nivel de razonamiento">
+            <option>Min</option><option selected>Med</option><option>Big</option><option>Max</option>
+          </select>
+          <select class="reason" id="characterization" aria-label="Estilo">
+            <option value="Formal" selected>Formal</option><option value="Gracioso">Gracioso</option><option value="Serio">Serio</option><option value="Codigo">Código</option>
+          </select>
+        </div>
+        <form class="composer" id="form">
+          <textarea id="prompt" placeholder="Escribe a HCM-1…" aria-label="Mensaje" required></textarea>
+          <button id="send" type="submit">Enviar</button>
+        </form>
+        <div id="status" role="status"></div>
+      </div>
+    </section>
+    <footer>La API key personal permanece en la sesión local del navegador. La web no ofrece modelo ni backend propio: esos servicios deben estar desplegados y configurados por separado.</footer>
+  </div>
+  <script>
+    const $=id=>document.getElementById(id);
+    const apiUrl=$("api-url"),apiKey=$("api-key"),form=$("form"),promptInput=$("prompt"),messages=$("messages"),send=$("send"),status=$("status"),file=$("file");
+    const historyKey="hcm1-pages-history-v1",endpointKey="hcm1-pages-endpoint-v1",keyKey="hcm1-pages-session-key";
+    let history=[];
+    try{history=JSON.parse(localStorage.getItem(historyKey)||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
+    apiUrl.value=localStorage.getItem(endpointKey)||"";
+    apiKey.value=sessionStorage.getItem(keyKey)||"";
+    function render(role,content,extra=""){
+      const item=document.createElement("div");item.className="message "+role+(extra?" "+extra:"");item.textContent=content;messages.appendChild(item);messages.scrollTop=messages.scrollHeight;return item;
+    }
+    if(history.length){messages.replaceChildren();for(const item of history)render(item.role,item.content);}
+    $("save-settings").addEventListener("click",()=>{
+      const url=apiUrl.value.trim().replace(/\/+$/,"");
+      if(!/^https:\/\//i.test(url)){status.textContent="Usa una URL pública HTTPS del servidor HCM-1.";return;}
+      apiUrl.value=url;localStorage.setItem(endpointKey,url);
+      if(apiKey.value.trim())sessionStorage.setItem(keyKey,apiKey.value.trim());else sessionStorage.removeItem(keyKey);
+      status.textContent="Configuración guardada en este navegador.";
+    });
+    file.addEventListener("change",()=>{$("file-name").textContent=file.files[0]?.name||"Sin archivo adjunto";});
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const text=promptInput.value.trim(),url=apiUrl.value.trim().replace(/\/+$/,""),key=apiKey.value.trim();
+      if(!text)return;
+      if(!/^https:\/\//i.test(url)||!key){status.textContent="Primero configura la URL HTTPS y tu API key personal.";return;}
+      if(file.files[0]){
+        if(file.files[0].size>1000000){status.textContent="El archivo supera el límite de 1 MB.";return;}
+        const content=await file.files[0].text();
+        history.push({role:"user",content:text+"\n\n[Archivo: "+file.files[0].name+"]\n"+content});
+        $("file-name").textContent="Sin archivo adjunto";file.value="";
+      }else history.push({role:"user",content:text});
+      const userMessage=history.at(-1).content;
+      render("user",userMessage);promptInput.value="";send.disabled=true;status.textContent="Conectando con HCM-1…";
+      const answerNode=render("assistant","");let answer="",buffer="";
+      try{
+        const endpoint=url.endsWith("/v1")?url+"/chat/completions":url+"/v1/chat/completions";
+        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({messages:history,reasoning:$("reason").value,characterization:$("characterization").value,stream:true})});
+        if(!response.ok){let detail="HTTP "+response.status;try{detail=(await response.json()).error||detail;}catch{}throw new Error(detail);}
+        if(!response.body)throw new Error("El servidor no permite respuestas en streaming.");
+        const reader=response.body.getReader(),decoder=new TextDecoder();
+        function parseFrame(frame){
+          for(const line of frame.split(/\r?\n/)){
+            if(!line.startsWith("data: "))continue;
+            const data=line.slice(6);if(data==="[DONE]")continue;
+            const event=JSON.parse(data);
+            if(event.error)throw new Error(event.error);
+            if(event.delta){answer+=event.delta;answerNode.textContent=answer;messages.scrollTop=messages.scrollHeight;}
+          }
+        }
+        while(true){
+          const {done,value}=await reader.read();buffer+=done?decoder.decode():decoder.decode(value,{stream:true});
+          let boundary;while((boundary=buffer.indexOf("\n\n"))!==-1){parseFrame(buffer.slice(0,boundary));buffer=buffer.slice(boundary+2);}
+          if(done)break;
+        }
+        if(buffer.trim())parseFrame(buffer);
+        if(!answer)throw new Error("El modelo devolvió una respuesta vacía.");
+        history.push({role:"assistant",content:answer});localStorage.setItem(historyKey,JSON.stringify(history));status.textContent="Conectado.";
+      }catch(error){answerNode.remove();history.pop();status.textContent="No se pudo responder: "+error.message+" · Comprueba que el backend permita CORS para https://244-hcm.github.io.";}
+      finally{send.disabled=false;promptInput.focus();}
+    });
+    document.addEventListener("pointermove",event=>document.body.style.setProperty("--x",event.clientX+"px"));
+    const logo=$("logo"),canvas=$("particle-canvas"),ctx=canvas.getContext("2d");let raf=0;
+    $("logo-control").addEventListener("click",()=>{
+      if(!logo.complete||!logo.naturalWidth)return;
+      const box=logo.getBoundingClientRect(),w=Math.max(1,Math.round(box.width)),h=Math.max(1,Math.round(box.height)),ratio=Math.min(devicePixelRatio||1,2);
+      canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
+      const sample=document.createElement("canvas");sample.width=w;sample.height=h;const sampleCtx=sample.getContext("2d",{willReadFrequently:true});sampleCtx.drawImage(logo,0,0,w,h);
+      const pixels=sampleCtx.getImageData(0,0,w,h).data,particles=[];
+      for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const i=(y*w+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];if(g>75&&g>r*.68&&g>b*.82&&r+g+b>220)particles.push({x,y,r,g,b,dx:x+(Math.random()-.5)*95,dy:y+(Math.random()-.5)*95});}
+      const start=performance.now(),duration=1050;logo.style.opacity=".02";if(raf)cancelAnimationFrame(raf);
+      function draw(now){const t=Math.min((now-start)/duration,1),out=now-start<430,phase=out?Math.min((now-start)/430,1):Math.max(0,(now-start-430)/(duration-430)),ease=out?1-(1-phase)**3:phase*phase*(3-2*phase);ctx.clearRect(0,0,w,h);
+        for(const p of particles){const x=out?p.x+(p.dx-p.x)*ease:p.dx+(p.x-p.dx)*ease,y=out?p.y+(p.dy-p.y)*ease:p.dy+(p.y-p.dy)*ease;ctx.fillStyle=`rgba(${p.r},${p.g},${p.b},.9)`;ctx.shadowColor=`rgb(${p.r},${p.g},${p.b})`;ctx.shadowBlur=6;ctx.beginPath();ctx.arc(x,y,1.3,0,Math.PI*2);ctx.fill();}
+        if(t<1)raf=requestAnimationFrame(draw);else{ctx.clearRect(0,0,w,h);logo.style.opacity="1";raf=0;}
+      }raf=requestAnimationFrame(draw);
+    });
+  </script>
+</body>
+</html>

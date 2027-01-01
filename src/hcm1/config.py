@@ -23,6 +23,7 @@ class Config:
     request_timeout: float = 180.0
     rate_limit_per_minute: int = 120
     max_request_bytes: int = 2_000_000
+    cors_origins: tuple[str, ...] = ("https://244-hcm.github.io",)
     owner_name: str = "Hèctor Castillón"
     owner_nickname: str = "papá"
     owner_email: str = "hcm24pro@outlook.com"
@@ -47,6 +48,14 @@ class Config:
             request_timeout=float(os.getenv("HCM1_REQUEST_TIMEOUT", "180")),
             rate_limit_per_minute=int(os.getenv("HCM1_RATE_LIMIT_PER_MINUTE", "120")),
             max_request_bytes=int(os.getenv("HCM1_MAX_REQUEST_BYTES", "2000000")),
+            cors_origins=tuple(
+                origin.strip().rstrip("/")
+                for origin in os.getenv(
+                    "HCM1_CORS_ORIGINS",
+                    ",".join(cls.cors_origins),
+                ).split(",")
+                if origin.strip()
+            ),
             owner_name=os.getenv("HCM1_OWNER_NAME", cls.owner_name),
             owner_nickname=os.getenv("HCM1_OWNER_NICKNAME", cls.owner_nickname),
             owner_email="hcm24pro@outlook.com",

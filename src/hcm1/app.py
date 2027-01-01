@@ -589,8 +589,28 @@ def create_handler(
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
             self.send_header("X-HCM1-Version", config.version)
+            origin = self.headers.get("Origin", "").rstrip("/")
+            if origin and origin in config.cors_origins:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                self.send_header("Vary", "Origin")
             self.end_headers()
             self.wfile.write(body)
+
+        def do_OPTIONS(self) -> None:
+            origin = self.headers.get("Origin", "").rstrip("/")
+            if origin not in config.cors_origins or not self.path.startswith("/v1/"):
+                self.send_response(403)
+                self.end_headers()
+                return
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+            self.end_headers()
 
         def auth_cookie(self) -> str:
             cookies = self.headers.get("Cookie", "")
@@ -971,6 +991,12 @@ def create_handler(
                     self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                     self.send_header("Cache-Control", "no-cache")
                     self.send_header("X-Accel-Buffering", "no")
+                    origin = self.headers.get("Origin", "").rstrip("/")
+                    if origin and origin in config.cors_origins:
+                        self.send_header("Access-Control-Allow-Origin", origin)
+                        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                        self.send_header("Vary", "Origin")
                     self.end_headers()
                     chunks: list[str] = []
                     try:

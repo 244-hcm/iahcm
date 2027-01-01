@@ -20,7 +20,12 @@ from hcm1.auth import AuthStore, AuthError
 class HCM1ServerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.config = Config(host="127.0.0.1", port=0, auth_required=False)
+        cls.config = Config(
+            host="127.0.0.1",
+            port=0,
+            auth_required=False,
+            cors_origins=("https://244-hcm.github.io",),
+        )
         cls.server = serve(cls.config)
         cls.port = cls.server.server_address[1]
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
@@ -63,6 +68,63 @@ class HCM1ServerTests(unittest.TestCase):
         status, data = self.request("POST", "/v1/chat/completions", {"messages": []})
         self.assertEqual(status, 400)
         self.assertIn("error", data)
+
+    def test_api_allows_pages_preflight_for_configured_origin_only(self) -> None:
+        connection = HTTPConnection("127.0.0.1", self.port, timeout=2)
+        connection.request(
+            "OPTIONS",
+            "/v1/chat/completions",
+            headers={
+                "Origin": "https://244-hcm.github.io",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        response = connection.getresponse()
+        response.read()
+        self.assertEqual(response.status, 204)
+        self.assertEqual(
+            response.getheader("Access-Control-Allow-Origin"),
+            "https://244-hcm.github.io",
+        )
+        connection.close()
+
+        connection = HTTPConnection("127.0.0.1", self.port, timeout=2)
+        connection.request(
+            "OPTIONS",
+            "/v1/chat/completions",
+            headers={"Origin": "https://untrusted.example"},
+        )
+        response = connection.getresponse()
+        response.read()
+        self.assertEqual(response.status, 403)
+        connection.close()
+
+    def test_api_response_includes_cors_for_pages_origin(self) -> None:
+        connection = HTTPConnection("127.0.0.1", self.port, timeout=2)
+        connection.request(
+            "GET",
+            "/health",
+            headers={"Origin": "https://244-hcm.github.io"},
+        )
+        response = connection.getresponse()
+        response.read()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(
+            response.getheader("Access-Control-Allow-Origin"),
+            "https://244-hcm.github.io",
+        )
+        connection.close()
+
+    def test_github_pages_frontend_and_workflow_exist(self) -> None:
+        repository_root = Path(__file__).resolve().parents[1]
+        page = (repository_root / "site" / "index.html").read_text()
+        workflow = (repository_root / ".github" / "workflows" / "pages.yml").read_text()
+        self.assertIn("https://244-hcm.github.io", page)
+        self.assertIn("sessionStorage.setItem(keyKey", page)
+        self.assertIn("branches: [main]", workflow)
+        self.assertIn("actions/deploy-pages@v4", workflow)
+        self.assertTrue((repository_root / "static" / "hcm-ia-logo.png").is_file())
 
     def test_chat_page_is_executable(self) -> None:
         connection = HTTPConnection("127.0.0.1", self.port, timeout=2)

@@ -13,6 +13,18 @@ mediante el navegador. Usa el botón **Instalar HCM-1** o el menú del navegador
 La interfaz, el logo y el manifiesto se guardan offline; para conversar, seguir
 usando memoria o descargar respuestas necesita conexión al servidor de HCM-1.
 
+## GitHub Pages
+
+El frontend estático se publica en
+`https://244-hcm.github.io/iahcm/` desde GitHub Actions cada vez que se actualiza
+`main`. Pages solo aloja la interfaz: no ejecuta el backend Python ni Qwen.
+Para conversar desde Pages, introduce una URL HTTPS de un backend HCM-1 y una
+API key personal. La clave se conserva solo en la sesión del navegador. El
+backend debe permitir el origen `https://244-hcm.github.io`; la variable
+`HCM1_CORS_ORIGINS` permite configurar los orígenes autorizados separados por
+comas. Sin un backend accesible y una clave válida, el chat muestra el error de
+conexión en vez de fingir una respuesta.
+
 HCM-1 v1.7.0 usa Qwen3 14B por defecto y añade instrucciones de calidad,
 contraste de alternativas, revisión de errores y razonamiento configurable.
 También activa automáticamente modo de programación para tareas con código,
