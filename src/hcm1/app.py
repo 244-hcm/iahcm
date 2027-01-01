@@ -34,11 +34,17 @@ CHAT_PAGE = """<!doctype html>
     :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #080a10; color: #edf2f7; overflow: hidden; }
-    #landing { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: radial-gradient(circle at var(--x,50%) var(--y,50%), #252a57 0, #111522 24%, #080a10 62%); transition: opacity .55s, visibility .55s; }
+    #landing { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at var(--x,50%) var(--y,50%), rgba(66,82,170,.28), transparent 38%), radial-gradient(ellipse at 18% 82%, rgba(33,190,154,.09), transparent 32%), radial-gradient(ellipse at 85% 12%, rgba(124,58,237,.18), transparent 35%), #080a10; transition: opacity .55s, visibility .55s; }
     #landing.closed { opacity: 0; visibility: hidden; pointer-events: none; }
-    #cursor-glow { position: fixed; width: 320px; height: 320px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(124,58,237,.24), transparent 68%); pointer-events: none; z-index: 21; }
-    .hero { text-align: center; position: relative; z-index: 22; }
-    .hero-logo { width: clamp(150px, 20vw, 230px); display: block; margin: 0 auto 18px; filter: drop-shadow(0 18px 38px rgba(7,10,22,.75)); }
+    #cursor-glow { position: fixed; width: 380px; height: 380px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(155,125,255,.2) 0, rgba(83,111,255,.1) 28%, transparent 70%); filter: blur(8px); pointer-events: none; z-index: 21; mix-blend-mode: screen; }
+    .hero { text-align: center; position: relative; z-index: 22; isolation: isolate; }
+    .hero::before { content: ""; position: absolute; z-index: -1; width: min(94vw, 720px); aspect-ratio: 1; left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(circle, rgba(72,86,174,.16), rgba(38,72,112,.07) 36%, transparent 68%); filter: blur(18px); pointer-events: none; animation: auraPulse 6s ease-in-out infinite alternate; }
+    @keyframes auraPulse { to { opacity: .58; transform: translate(-50%,-50%) scale(1.08); } }
+    .logo-stage { position: relative; display: block; width: clamp(150px, 20vw, 230px); aspect-ratio: 594 / 616; margin: 0 auto 18px; padding: 0; border: 0; border-radius: 18px; background: transparent; cursor: pointer; touch-action: manipulation; }
+    .logo-stage:focus-visible { outline: 2px solid #a78bfa; outline-offset: 7px; }
+    .hero-logo { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 18px 38px rgba(7,10,22,.75)); transition: opacity .16s ease, transform .22s ease; user-select: none; -webkit-user-drag: none; }
+    .logo-stage.is-dispersing .hero-logo { opacity: .04; transform: scale(.97); }
+    #logo-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .hero-logo.thinking { animation: logoSpin 1.2s linear infinite; }
     @keyframes logoSpin { to { transform: rotate(360deg); } }
     .hero h1 { margin: 0; font-size: clamp(64px, 11vw, 150px); letter-spacing: -.08em; background: linear-gradient(135deg, #fff, #a78bfa, #60a5fa); color: transparent; background-clip: text; }
@@ -85,10 +91,17 @@ CHAT_PAGE = """<!doctype html>
     textarea { resize: none; min-height: 48px; max-height: 160px; border: 1px solid #343a46; border-radius: 12px; background: #11141b; color: #edf2f7; padding: 12px; font: inherit; }
     #send { border: 0; border-radius: 12px; background: #7c3aed; color: white; padding: 0 18px; font-weight: 700; cursor: pointer; }
     #send:disabled { opacity: .6; }
-    #lights { position: fixed; inset: 0 0 auto; height: 28px; z-index: 30; display: none; pointer-events: none; }
+    #lights { position: fixed; inset: 0 0 auto; height: 42px; z-index: 30; display: none; pointer-events: none; }
     #lights.show { display: block; }
-    #lights i { position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%; animation: twinkle 1.2s infinite alternate; }
-    @keyframes twinkle { to { filter: brightness(2); box-shadow: 0 0 10px currentColor; } }
+    #lights::before { content: ""; position: absolute; left: 1%; right: 1%; top: 6px; height: 24px; border-bottom: 1px solid rgba(200,218,238,.32); border-radius: 0 0 50% 50%; filter: drop-shadow(0 2px 3px rgba(255,255,255,.14)); }
+    #lights i { position: absolute; top: 16px; width: 9px; height: 12px; border: 1px solid rgba(255,255,255,.42); border-radius: 45% 45% 50% 50%; animation: twinkle 1.2s ease-in-out infinite alternate; box-shadow: 0 0 5px currentColor, 0 0 13px currentColor, 0 0 27px currentColor; }
+    #lights i::before { content: ""; position: absolute; width: 5px; height: 3px; left: 1px; top: -4px; border-radius: 2px 2px 0 0; background: #a9b5c5; }
+    #lights i::after { content: ""; position: absolute; z-index: -1; inset: -9px; border-radius: 50%; background: radial-gradient(circle, currentColor, transparent 70%); opacity: .56; filter: blur(4px); }
+    @keyframes twinkle { from { opacity: .62; filter: brightness(.82); transform: scale(.91); } to { opacity: 1; filter: brightness(1.5); transform: scale(1.08); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      #cursor-glow { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -109,7 +122,10 @@ CHAT_PAGE = """<!doctype html>
 <div id="landing">
   <div id="cursor-glow"></div>
   <div class="hero">
-    <img id="hero-logo" class="hero-logo" src="/static/hcm-ia-logo.png" alt="Logo de HCM IA">
+    <button id="logo-stage" class="logo-stage" type="button" title="Toca o pulsa para deshacer el logo en partículas" aria-label="Logo de HCM IA. Toca o pulsa para dispersarlo y volver a unirlo">
+      <img id="hero-logo" class="hero-logo" src="/static/hcm-ia-logo.png" alt="" draggable="false">
+      <canvas id="logo-particles" aria-hidden="true"></canvas>
+    </button>
     <h1>HCM-1</h1>
     <p><strong>HCM por Hèctor</strong> · Versión 1.7.0</p>
     <button id="enter">Iniciar conversación</button>
@@ -264,6 +280,102 @@ landing.addEventListener("pointermove", (event) => {
 });
 document.getElementById("enter").addEventListener("click", () => landing.classList.add("closed"));
 
+const logoStage=document.getElementById("logo-stage");
+const particleCanvas=document.getElementById("logo-particles");
+const particleContext=particleCanvas.getContext("2d");
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let logoParticles=[];
+let particleAnimation=0;
+
+function createLogoParticles() {
+  const bounds=logoStage.getBoundingClientRect();
+  const width=Math.max(1,Math.round(bounds.width));
+  const height=Math.max(1,Math.round(bounds.height));
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  particleCanvas.width=Math.round(width*pixelRatio);
+  particleCanvas.height=Math.round(height*pixelRatio);
+  particleContext.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  const sampleCanvas=document.createElement("canvas");
+  sampleCanvas.width=width;
+  sampleCanvas.height=height;
+  const sampleContext=sampleCanvas.getContext("2d",{willReadFrequently:true});
+  if(!sampleContext||!heroLogo.naturalWidth)return false;
+  sampleContext.drawImage(heroLogo,0,0,width,height);
+  const pixels=sampleContext.getImageData(0,0,width,height).data;
+  logoParticles=[];
+  for(let y=0;y<height;y+=4){
+    for(let x=0;x<width;x+=4){
+      const offset=(y*width+x)*4;
+      const red=pixels[offset],green=pixels[offset+1],blue=pixels[offset+2],alpha=pixels[offset+3];
+      if(alpha<100||green<72||green<red*.68||green<blue*.82||red+green+blue<220)continue;
+      logoParticles.push({x,y,red,green,blue,scatterX:x,scatterY:y});
+    }
+  }
+  return logoParticles.length>0;
+}
+
+function disperseLogo() {
+  if(!heroLogo.complete){
+    heroLogo.addEventListener("load",disperseLogo,{once:true});
+    return;
+  }
+  if(!createLogoParticles())return;
+  logoStage.classList.add("is-dispersing");
+  if(reduceMotion){
+    window.setTimeout(()=>logoStage.classList.remove("is-dispersing"),180);
+    return;
+  }
+  if(particleAnimation)cancelAnimationFrame(particleAnimation);
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  const width=particleCanvas.width/pixelRatio;
+  const height=particleCanvas.height/pixelRatio;
+  for(const particle of logoParticles){
+    const angle=Math.atan2(particle.y-height/2,particle.x-width/2)+(Math.random()-.5)*.8;
+    const distance=22+Math.random()*Math.min(105,width*.48);
+    particle.scatterX=particle.x+Math.cos(angle)*distance;
+    particle.scatterY=particle.y+Math.sin(angle)*distance;
+  }
+  const started=performance.now();
+  const scatterDuration=430;
+  const totalDuration=1280;
+  function drawParticles(now) {
+    const progress=Math.min((now-started)/totalDuration,1);
+    const scatterProgress=Math.min((now-started)/scatterDuration,1);
+    const scatterEase=1-Math.pow(1-scatterProgress,3);
+    const returnProgress=Math.max(0,(now-started-scatterDuration)/(totalDuration-scatterDuration));
+    const returnEase=returnProgress*returnProgress*(3-2*returnProgress);
+    particleContext.clearRect(0,0,width,height);
+    for(const particle of logoParticles){
+      const returning=now-started>scatterDuration;
+      const blend=returning?returnEase:scatterEase;
+      const fromX=returning?particle.scatterX:particle.x;
+      const fromY=returning?particle.scatterY:particle.y;
+      const toX=returning?particle.x:particle.scatterX;
+      const toY=returning?particle.y:particle.scatterY;
+      const x=fromX+(toX-fromX)*blend;
+      const y=fromY+(toY-fromY)*blend;
+      const shimmer=.75+Math.sin(now*.012+x*.17+y*.11)*.25;
+      particleContext.fillStyle=`rgba(${particle.red},${particle.green},${particle.blue},${shimmer})`;
+      particleContext.shadowColor=`rgba(${particle.red},${particle.green},${particle.blue},.8)`;
+      particleContext.shadowBlur=returning?5:7;
+      particleContext.beginPath();
+      particleContext.arc(x,y,1.05+shimmer*.45,0,Math.PI*2);
+      particleContext.fill();
+    }
+    particleContext.shadowBlur=0;
+    if(progress<1){
+      particleAnimation=requestAnimationFrame(drawParticles);
+    }else{
+      particleContext.clearRect(0,0,width,height);
+      logoStage.classList.remove("is-dispersing");
+      particleAnimation=0;
+    }
+  }
+  particleAnimation=requestAnimationFrame(drawParticles);
+}
+
+logoStage.addEventListener("click",disperseLogo);
+
 const now = new Date();
 if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)) {
   const lights = document.getElementById("lights");
@@ -379,24 +491,33 @@ form.addEventListener("submit",async(event)=>{
     }
     const reader=response.body.getReader();
     const decoder=new TextDecoder();
-    let answer="",assistantNode=document.createElement("div");
+    let answer="",buffer="",assistantNode=document.createElement("div");
     assistantNode.className="message assistant";
     messagesEl.appendChild(assistantNode);
-    while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      const chunk=decoder.decode(value,{stream:true});
-      for(const line of chunk.split("\\n")){
+    const processFrame=(frame)=>{
+      for(const line of frame.split("\\n")){
         if(!line.startsWith("data: "))continue;
         const payload=line.slice(6);
         if(payload==="[DONE]")continue;
         try{
           const event=JSON.parse(payload);
-          if(event.error){throw new Error(event.error);}
+          if(event.error)throw new Error(event.error);
           if(event.delta){answer+=event.delta;assistantNode.textContent=answer;messagesEl.scrollTop=messagesEl.scrollHeight;}
         }catch(error){if(error instanceof SyntaxError)continue;throw error;}
       }
+    };
+    while(true){
+      const {done,value}=await reader.read();
+      buffer+=done?decoder.decode():decoder.decode(value,{stream:true});
+      buffer=buffer.replace(/\\r\\n/g,"\\n");
+      let boundary;
+      while((boundary=buffer.indexOf("\\n\\n"))!==-1){
+        processFrame(buffer.slice(0,boundary).replace(/\\r$/, ""));
+        buffer=buffer.slice(boundary+2);
+      }
+      if(done)break;
     }
+    if(buffer.trim())processFrame(buffer);
     history.push({role:"assistant",content:answer}); save();
   } catch(error) { add("assistant","Error: "+error.message); }
   finally { setThinking(false); button.disabled=false; button.textContent="Enviar"; input.focus(); }
@@ -845,11 +966,19 @@ def create_handler(
                     self.send_header("X-Accel-Buffering", "no")
                     self.end_headers()
                     chunks: list[str] = []
-                    for chunk in stream_provider(messages, reasoning, characterization):
-                        chunks.append(chunk)
-                        event = json.dumps({"delta": chunk}, ensure_ascii=False).encode("utf-8")
+                    try:
+                        for chunk in stream_provider(messages, reasoning, characterization):
+                            chunks.append(chunk)
+                            event = json.dumps({"delta": chunk}, ensure_ascii=False).encode("utf-8")
+                            self.wfile.write(b"data: " + event + b"\n\n")
+                            self.wfile.flush()
+                    except ProviderError as exc:
+                        event = json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8")
                         self.wfile.write(b"data: " + event + b"\n\n")
                         self.wfile.flush()
+                        self.wfile.write(b"data: [DONE]\n\n")
+                        self.wfile.flush()
+                        return
                     content = "".join(chunks)
                     if session_id:
                         sessions[session_id] = messages + [{"role": "assistant", "content": content}]

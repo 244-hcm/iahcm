@@ -8,6 +8,12 @@ class ProviderError(RuntimeError):
     pass
 
 
+def _api_endpoint(base_url: str, endpoint: str) -> str:
+    base = base_url.rstrip("/")
+    api_base = base if base.endswith("/v1") else f"{base}/v1"
+    return f"{api_base}/{endpoint.lstrip('/')}"
+
+
 class OllamaProvider:
     CONVERSATION_PROMPT = """Excelencia conversacional activada.
 Entiende primero el objetivo, el contexto y el nivel de experiencia de la persona.
@@ -317,7 +323,7 @@ class OpenAICompatibleProvider(OllamaProvider):
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         return Request(
-            f"{self.base_url}/v1/chat/completions",
+            _api_endpoint(self.base_url, "chat/completions"),
             data=json.dumps(payload).encode("utf-8"),
             headers=headers,
             method="POST",
@@ -389,7 +395,7 @@ class ImageGenerator:
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         request = Request(
-            f"{self.base_url}/v1/images/generations",
+            _api_endpoint(self.base_url, "images/generations"),
             data=payload,
             headers=headers,
             method="POST",

@@ -74,6 +74,9 @@ class HCM1ServerTests(unittest.TestCase):
         self.assertIn("HCM-1", body)
         self.assertIn("Hèctor Castillón", body)
         self.assertIn("/static/hcm-ia-logo.png", body)
+        self.assertIn('id="logo-particles"', body)
+        self.assertIn("logoStage.addEventListener(\"click\",disperseLogo)", body)
+        self.assertIn("prefers-reduced-motion: reduce", body)
 
     def test_logo_asset_is_served(self) -> None:
         connection = HTTPConnection("127.0.0.1", self.port, timeout=2)
@@ -375,6 +378,23 @@ class ImageGeneratorTests(unittest.TestCase):
         request = urlopen.call_args.args[0]
         self.assertEqual(request.full_url, "http://localhost:8080/v1/images/generations")
 
+    @patch("hcm1.provider.urlopen")
+    def test_image_generation_accepts_api_base_ending_in_v1(self, urlopen) -> None:
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"data":[{"b64_json":"aW1hZ2Vu"}]}'
+
+        urlopen.return_value = Response()
+        ImageGenerator("https://model.example/v1/").generate("Un paisaje")
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "https://model.example/v1/images/generations")
+
 
 class OpenAICompatibleProviderTests(unittest.TestCase):
     @patch("hcm1.provider.urlopen")
@@ -407,6 +427,19 @@ class OpenAICompatibleProviderTests(unittest.TestCase):
         payload = json.loads(request.data.decode("utf-8"))
         self.assertEqual(payload["model"], "qwen3:14b")
         self.assertEqual(payload["n_ctx"], 65536)
+
+    def test_chat_accepts_api_base_ending_in_v1(self) -> None:
+        provider = OpenAICompatibleProvider(
+            "https://model.example/v1/",
+            "qwen3:14b",
+        )
+        request = provider._request(
+            [{"role": "user", "content": "Hola"}],
+            "Med",
+            "Formal",
+            False,
+        )
+        self.assertEqual(request.full_url, "https://model.example/v1/chat/completions")
 
     @patch("hcm1.provider.urlopen")
     def test_code_uses_coder_model_without_artificial_limit(self, urlopen) -> None:

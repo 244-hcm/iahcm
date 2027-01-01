@@ -76,7 +76,11 @@ resultados reproducibles, no afirmaciones de marketing.
 ## Identidad visual
 
 La portada, la cabecera y el favicon usan `static/hcm-ia-logo.png`. El símbolo
-gira en la interfaz y en el favicon mientras HCM-1 procesa una respuesta.
+gira en la interfaz y en el favicon mientras HCM-1 procesa una respuesta. En la
+portada, puedes tocar o pulsar el logo para dispersarlo en partículas luminosas
+que vuelven a formar la imagen. La iluminación ambiental sigue el puntero y las
+luces festivas tienen brillo y parpadeo; se respeta la preferencia de reducir
+movimiento del dispositivo.
 
 ## Memoria y respuestas
 
@@ -104,6 +108,10 @@ docker run --rm -p 8000:8000 \
   hcm1
 ```
 
+`HCM1_API_URL` puede terminar en `/v1` o ser solo la URL base del servidor.
+HCM-1 construye la ruta de chat sin duplicar `/v1`. El servidor de inferencia
+Qwen debe estar desplegado por separado y ser accesible desde la aplicación.
+
 También puedes usar `docker compose up --build`, importar `render.yaml` en Render
 o desplegar `fly.toml` con Fly.io. `/health` permite comprobar el estado en
 plataformas cloud y `/data/hcm1.db` puede montarse como disco persistente.
@@ -130,7 +138,7 @@ Variables disponibles:
 
 - `OLLAMA_URL`: URL Ollama legacy, solo si se elige `HCM1_BACKEND=ollama`
 - `HCM1_BACKEND`: backend activo (por defecto `llama.cpp`)
-- `HCM1_API_URL`: servidor compatible (por defecto `http://127.0.0.1:8080`)
+- `HCM1_API_URL`: servidor compatible, con o sin sufijo `/v1` (por defecto `http://127.0.0.1:8080`)
 - `HCM1_API_KEY`: clave opcional
 - `HCM1_MODEL`: modelo base (por defecto `qwen3:14b`)
 - `HCM1_CODING_MODEL`: modelo especializado (por defecto `qwen3-coder:30b`)
