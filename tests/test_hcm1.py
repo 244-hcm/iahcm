@@ -68,6 +68,7 @@ class HCM1ServerTests(unittest.TestCase):
         connection = HTTPConnection("127.0.0.1", self.port, timeout=2)
         connection.request("GET", "/")
         response = connection.getresponse()
+        self.assertEqual(response.getheader("Cache-Control"), "no-store")
         body = response.read().decode("utf-8")
         connection.close()
         self.assertEqual(response.status, 200)
@@ -106,6 +107,13 @@ class HCM1ServerTests(unittest.TestCase):
         connection.close()
         self.assertEqual(response.status, 200)
         self.assertIn("self.addEventListener", body)
+        self.assertIn('fetch(event.request, { cache: "no-cache" })', body)
+        self.assertEqual(response.getheader("Cache-Control"), "no-cache")
+
+    def test_render_blueprint_deploys_main_commits(self) -> None:
+        blueprint = (Path(__file__).resolve().parents[1] / "render.yaml").read_text()
+        self.assertIn("branch: main", blueprint)
+        self.assertIn("autoDeployTrigger: commit", blueprint)
 
     @patch("hcm1.provider.urlopen")
     def test_provider_injects_hcm_identity(self, urlopen) -> None:

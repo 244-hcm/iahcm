@@ -3,6 +3,8 @@ services:
     name: hcm1
     runtime: docker
     plan: starter
+    branch: main
+    autoDeployTrigger: commit
     healthCheckPath: /health
     envVars:
       - key: HCM1_HOST

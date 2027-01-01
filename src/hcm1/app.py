@@ -251,7 +251,11 @@ document.getElementById("generate-image").addEventListener("click",async()=>{
 refreshAuth();
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"})
+      .then(registration=>registration.update())
+      .catch(error=>console.error("No se pudo actualizar HCM-1:",error));
+  });
 }
 let installPrompt=null;
 window.addEventListener("beforeinstallprompt",(event)=>{
@@ -652,6 +656,7 @@ def create_handler(
                 body = (STATIC_DIR / "manifest.webmanifest").read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/manifest+json; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -661,6 +666,7 @@ def create_handler(
                 self.send_response(200)
                 self.send_header("Content-Type", "application/javascript; charset=utf-8")
                 self.send_header("Service-Worker-Allowed", "/")
+                self.send_header("Cache-Control", "no-cache")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -697,7 +703,7 @@ def create_handler(
                     return
                 self.send_response(200)
                 self.send_header("Content-Type", "image/png")
-                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Cache-Control", "no-cache")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -706,6 +712,7 @@ def create_handler(
                 body = CHAT_PAGE.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("X-Frame-Options", "DENY")

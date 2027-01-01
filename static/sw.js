@@ -24,16 +24,28 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (event.request.url.includes("/v1/")) return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    fetch(event.request, { cache: "no-cache" }).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        return caches.open(CACHE_NAME)
+          .then((cache) => cache.put(event.request, copy))
+          .then(() => response);
+      }
+      return response;
+    }).catch(async () => {
+      const cached = await caches.match(event.request);
       if (cached) return cached;
-      return fetch(event.request).catch(() =>
-        caches.match("/").then((fallback) => fallback || new Response("HCM-1 offline", {
+      if (event.request.mode === "navigate") {
+        const fallback = await caches.match("/");
+        if (fallback) return fallback;
+      }
+      return new Response("HCM-1 offline", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
-        }))
-      );
+        });
     })
   );
 });

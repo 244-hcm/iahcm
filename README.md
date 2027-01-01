@@ -112,9 +112,28 @@ docker run --rm -p 8000:8000 \
 HCM-1 construye la ruta de chat sin duplicar `/v1`. El servidor de inferencia
 Qwen debe estar desplegado por separado y ser accesible desde la aplicación.
 
-También puedes usar `docker compose up --build`, importar `render.yaml` en Render
-o desplegar `fly.toml` con Fly.io. `/health` permite comprobar el estado en
-plataformas cloud y `/data/hcm1.db` puede montarse como disco persistente.
+También puedes usar `docker compose up --build` o desplegar con Render usando
+`render.yaml`. `/health` permite comprobar el estado y `/data/hcm1.db` se guarda
+en el disco persistente de Render.
+
+### Publicar y actualizar la web en Render
+
+1. Sube el proyecto a GitHub y comprueba que los cambios estén en `main`.
+2. En Render, elige **New + → Blueprint**, conecta `244-hcm/iahcm` y selecciona
+   la rama `main`. Render leerá `render.yaml` y creará el servicio web.
+3. En las variables que Render solicite, configura `HCM1_API_URL` con la URL
+   pública de tu servidor Qwen compatible con OpenAI y añade `HCM1_API_KEY` solo
+   si ese servidor requiere clave. No publiques claves en GitHub.
+4. Cuando el primer despliegue termine, abre el dominio `onrender.com` que
+   Render asigna al servicio.
+
+El Blueprint está configurado para desplegar cada commit que llegue a `main`.
+Así que después de cada cambio basta con subirlo al repositorio; Render compila
+y publica una nueva versión. Si no aparece, abre el servicio en Render, revisa
+**Events/Logs** y confirma que **Auto-Deploy** está habilitado y que la rama
+conectada es `main`. En una PWA, cierra y vuelve a abrir la app si ya estaba abierta: ahora la página
+intenta actualizarse desde el servidor y conserva una copia en caché solo para
+cuando no haya conexión.
 
 ## Inicio rapido
 
